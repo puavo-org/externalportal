@@ -9,9 +9,12 @@ use OCP\IAppConfig;
 use OCP\INavigationManager;
 
 /**
+ * @psalm-type Shortcut = array{id: string, name: string, href: string, icon: string}
+ *
  * The Nextcloud apps the admin has chosen to show as shortcuts in the widget.
  */
 class AppShortcuts {
+	/** @psalm-suppress PossiblyUnusedMethod */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private INavigationManager $navigationManager,
@@ -25,7 +28,7 @@ class AppShortcuts {
 	 */
 	public function getIds(): array {
 		if (!$this->appConfig->hasKey(Application::APP_ID, 'apps')) {
-			// Before 3.1.0 only a Files shortcut could be enabled.
+			// Before app shortcuts, only a Files shortcut could be enabled.
 			$showFiles = $this->appConfig->getValueString(Application::APP_ID, 'showFiles', '');
 			return $showFiles !== '' ? ['files'] : [];
 		}
@@ -70,14 +73,14 @@ class AppShortcuts {
 	/**
 	 * The configured apps that the current user can open, in display order.
 	 *
-	 * @return list<array{id: string, name: string, href: string, icon: string}>
+	 * @return list<Shortcut>
 	 */
 	public function getForCurrentUser(): array {
 		$entries = $this->getAppEntries();
 		$apps = [];
 		foreach ($this->getIds() as $id) {
 			if (isset($entries[$id])) {
-				$apps[] = self::toShortcut($entries[$id]);
+				$apps[] = $entries[$id];
 			}
 		}
 		return $apps;
@@ -86,14 +89,18 @@ class AppShortcuts {
 	/**
 	 * All apps in the current user's app menu, sorted by name.
 	 *
-	 * @return list<array{id: string, name: string, href: string, icon: string}>
+	 * @return list<Shortcut>
 	 */
 	public function getAvailable(): array {
-		$apps = array_map(
-			self::toShortcut(...),
-			array_values($this->getAppEntries()),
+		$apps = array_values($this->getAppEntries());
+		usort(
+			$apps,
+			/**
+			 * @param Shortcut $a
+			 * @param Shortcut $b
+			 */
+			static fn (array $a, array $b): int => strcasecmp($a['name'], $b['name']),
 		);
-		usort($apps, static fn (array $a, array $b): int => strcasecmp($a['name'], $b['name']));
 		return $apps;
 	}
 
@@ -102,25 +109,34 @@ class AppShortcuts {
 	 * Links from the External sites app have no app and are left out: the
 	 * widget already shows them.
 	 *
-	 * @return array<string, array{id: string, name: string, href: string, icon: string, app?: string, ...}>
+	 * @return array<string, Shortcut>
 	 */
 	private function getAppEntries(): array {
-		return array_filter(
-			$this->navigationManager->getAll(INavigationManager::TYPE_APPS),
-			static fn (array $entry): bool => ($entry['app'] ?? '') !== '',
-		);
+		$apps = [];
+		/** @var mixed $entry */
+		foreach ($this->navigationManager->getAll(INavigationManager::TYPE_APPS) as $entry) {
+			if (!is_array($entry) || self::stringValue($entry, 'app') === '') {
+				continue;
+			}
+			$id = self::stringValue($entry, 'id');
+			if ($id === '') {
+				continue;
+			}
+			$apps[$id] = [
+				'id' => $id,
+				'name' => self::stringValue($entry, 'name'),
+				'href' => self::stringValue($entry, 'href'),
+				'icon' => self::stringValue($entry, 'icon'),
+			];
+		}
+		return $apps;
 	}
 
 	/**
-	 * @param array{id: string, name: string, href: string, icon: string, ...} $entry
-	 * @return array{id: string, name: string, href: string, icon: string}
+	 * Reads a string from a navigation entry. Older Nextcloud versions do not
+	 * declare the entry's shape.
 	 */
-	private static function toShortcut(array $entry): array {
-		return [
-			'id' => $entry['id'],
-			'name' => $entry['name'],
-			'href' => $entry['href'],
-			'icon' => $entry['icon'],
-		];
+	private static function stringValue(array $entry, string $key): string {
+		return isset($entry[$key]) && is_string($entry[$key]) ? $entry[$key] : '';
 	}
 }
