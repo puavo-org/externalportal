@@ -1,5 +1,11 @@
 # External Portal changelog
 
+## [Unreleased]
+### Added
+- App shortcuts: admins can add any Nextcloud app from the app menu, such as Talk, to the widget. They are shown before the external sites, in the chosen order, and each user only sees the apps they have access to. This replaces the "Show Files link" option; an enabled Files link is kept on upgrade.
+### Fixed
+- App icons, such as Files, are visible with the original icons style on light themes.
+
 ## [3.0.0] - 2026-11-20
 ### Changed
 - Redesigned the dashboard widget with the Nextcloud design system: sites are shown as round app icons like the app menu, with loading, error and empty states.

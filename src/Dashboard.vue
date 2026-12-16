@@ -20,14 +20,14 @@
 			class="external-portal__grid"
 			:class="`external-portal__grid--${size}`"
 			:aria-label="t('externalportal', 'External sites')">
-			<li v-for="item in content" :key="item.id ?? item.url">
+			<li v-for="item in content" :key="item.key ?? item.id ?? item.url">
 				<a class="site-tile"
 					:href="itemHref(item)"
 					:target="item.redirect ? '_blank' : undefined"
 					:rel="item.redirect ? 'noopener noreferrer' : undefined"
 					:title="item.name">
 					<span class="site-tile__circle" :class="`site-tile__circle--${iconMode}`" :style="circleStyle">
-						<img v-if="iconMode === 'original'"
+						<img v-if="iconMode === 'original' && !item.app"
 							class="site-tile__image"
 							alt=""
 							:src="item.icon"
@@ -54,7 +54,7 @@
 <script lang="ts">
 import { mdiAlertCircleOutline, mdiWeb } from '@mdi/js'
 import axios from '@nextcloud/axios'
-import { t, translate } from '@nextcloud/l10n'
+import { t } from '@nextcloud/l10n'
 import { generateOcsUrl, generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
@@ -63,10 +63,22 @@ import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 
 interface ExternalSite {
 	id?: number
+	/** Set on app shortcuts, whose ids could clash with site ids. */
+	key?: string
+	/** A Nextcloud app. Its icon is white, for the header, so it is always masked. */
+	app?: boolean
 	name: string
 	url: string
 	icon: string
 	redirect?: number
+}
+
+/** A Nextcloud app from the app menu, as the config endpoint returns it. */
+interface AppShortcut {
+	id: string
+	name: string
+	href: string
+	icon: string
 }
 
 /**
@@ -99,7 +111,6 @@ export default {
 			loadError: false,
 			content: [] as ExternalSite[],
 			extraWide: '' as string | boolean,
-			showFiles: '' as string | boolean,
 			iconSize: 'medium',
 			iconColorMode: 'DEFAULT',
 			customIconColor: '',
@@ -193,27 +204,19 @@ export default {
 			try {
 				const response = await axios.get(url)
 				this.extraWide = response.data.extraWide
-				this.showFiles = response.data.showFiles
+				this.content = (response.data.apps as AppShortcut[]).map((app) => ({
+					key: `app:${app.id}`,
+					app: true,
+					icon: app.icon,
+					url: app.href,
+					name: app.name,
+					redirect: 0,
+				}))
 				this.iconSize = response.data.iconSize
 				this.iconColorMode = response.data.iconColorMode
 				this.customIconColor = response.data.customIconColor
 			} catch (e) {
 				console.error(e)
-			}
-
-			if (this.showFiles) {
-				const filesUrl = generateUrl('/apps/files')
-				const filesIconUrl = generateUrl('../apps/files/img/app.svg')
-				// Reuse the Files app's own translation of its name. `translate` is the
-				// same function as `t`, but the string extractor only looks for `t`, so
-				// this keeps a foreign app's string out of our own catalog.
-				const filesLabel = translate('files', 'Files')
-				this.content = ([{
-					icon: filesIconUrl,
-					url: filesUrl,
-					name: filesLabel,
-					redirect: 0,
-				}] as ExternalSite[]).concat(this.content)
 			}
 		},
 
@@ -373,6 +376,9 @@ $bevel:
 		&#{&}--original {
 			background: none;
 			--site-bevel: none;
+			// Nextcloud app icons, the only glyphs here, are single-color.
+			--site-circle-color: var(--color-main-background);
+			--site-glyph-color: var(--color-main-text);
 		}
 	}
 

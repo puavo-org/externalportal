@@ -14,16 +14,34 @@
 
 				<NcFormGroup :label="t('externalportal', 'Content')">
 					<NcFormBox>
-						<NcFormBoxSwitch :modelValue="!!state.showFiles"
-							:label="t('externalportal', 'Show Files link')"
-							:description="t('externalportal', 'Add a shortcut to the Files app as the first item in the widget')"
-							@update:modelValue="updateField('showFiles', $event)" />
 						<NcFormBoxSwitch :modelValue="!!state.extraWide"
 							:label="t('externalportal', 'Extra wide')"
 							:description="t('externalportal', 'Show five icons per row instead of four when there are more than 6 links')"
 							@update:modelValue="updateField('extraWide', $event)" />
 					</NcFormBox>
 				</NcFormGroup>
+
+				<div class="externalportal-settings__apps">
+					<NcSelect :modelValue="state.apps"
+						:options="availableApps"
+						:reduce="(app: AvailableApp) => app.id"
+						:inputLabel="t('externalportal', 'App shortcuts')"
+						:placeholder="t('externalportal', 'Choose apps')"
+						label="name"
+						multiple
+						keepOpen
+						@update:modelValue="updateField('apps', $event)">
+						<template #option="app">
+							<span class="externalportal-settings__app">
+								<img :src="app.icon" alt="">
+								{{ app.name }}
+							</span>
+						</template>
+					</NcSelect>
+					<p class="externalportal-settings__hint">
+						{{ t('externalportal', 'Shown before the external sites, in the order chosen. Users only see the apps they have access to.') }}
+					</p>
+				</div>
 
 				<NcRadioGroup :modelValue="state.iconSize || 'medium'"
 					class="externalportal-settings__size"
@@ -115,6 +133,7 @@ import NcFormBoxSwitch from '@nextcloud/vue/components/NcFormBoxSwitch'
 import NcFormGroup from '@nextcloud/vue/components/NcFormGroup'
 import NcRadioGroup from '@nextcloud/vue/components/NcRadioGroup'
 import NcRadioGroupButton from '@nextcloud/vue/components/NcRadioGroupButton'
+import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcSettingsSection from '@nextcloud/vue/components/NcSettingsSection'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import Dashboard from './Dashboard.vue'
@@ -122,11 +141,18 @@ import Dashboard from './Dashboard.vue'
 interface AdminConfig {
 	widgetTitle: string
 	extraWide: string | boolean
-	showFiles: string | boolean
+	apps: string[]
 	iconSize: string
 	iconColorMode: string
 	customIconColor: string
-	[key: string]: string | boolean
+	[key: string]: string | boolean | string[]
+}
+
+/** An app from the admin's app menu that can be added as a shortcut. */
+interface AvailableApp {
+	id: string
+	name: string
+	icon: string
 }
 
 export default {
@@ -140,6 +166,7 @@ export default {
 		NcFormGroup,
 		NcRadioGroup,
 		NcRadioGroupButton,
+		NcSelect,
 		NcSettingsSection,
 		NcTextField,
 		Dashboard,
@@ -148,6 +175,7 @@ export default {
 	data() {
 		return {
 			state: loadState<AdminConfig>('externalportal', 'admin-config'),
+			availableApps: loadState<AvailableApp[]>('externalportal', 'available-apps', []),
 			saving: false,
 			saved: false,
 			lastChanged: null as string | null,
@@ -182,7 +210,7 @@ export default {
 
 	methods: {
 		t,
-		updateField(field: string, value: string | boolean) {
+		updateField(field: string, value: string | boolean | string[]) {
 			this.lastChanged = field
 			this.state[field] = value
 		},
@@ -193,7 +221,7 @@ export default {
 			const values = {
 				widgetTitle: this.state.widgetTitle,
 				extraWide: this.state.extraWide ? '1' : '',
-				showFiles: this.state.showFiles ? '1' : '',
+				apps: JSON.stringify(this.state.apps),
 				iconSize: this.state.iconSize,
 				iconColorMode: this.state.iconColorMode,
 				customIconColor: this.state.customIconColor,
@@ -241,6 +269,28 @@ export default {
 			background-color: Highlight;
 			border-color: Highlight;
 			color: HighlightText;
+		}
+	}
+
+	&__apps :deep(.v-select) {
+		width: 100%;
+	}
+
+	&__hint {
+		margin-block-start: var(--default-grid-baseline);
+		color: var(--color-text-maxcontrast);
+	}
+
+	&__app {
+		display: flex;
+		align-items: center;
+		gap: calc(var(--default-grid-baseline) * 2);
+
+		img {
+			width: 20px;
+			height: 20px;
+			// App menu icons are white, for the header.
+			filter: var(--background-invert-if-bright);
 		}
 	}
 
