@@ -1,10 +1,17 @@
 # External Portal changelog
 
-## [Unreleased]
+## [3.1.0] - 2026-12-16
 ### Added
 - App shortcuts: admins can add any Nextcloud app from the app menu, such as Talk, to the widget. They are shown before the external sites, in the chosen order, and each user only sees the apps they have access to. This replaces the "Show Files link" option; an enabled Files link is kept on upgrade.
+### Changed
+- New App Store screenshots: three images of the same size, so they are no longer stretched in the App Store.
+- Update runtime dependencies: @nextcloud/vue to 9.15.0 and vue to 3.5.47.
+- Update development dependencies, including vite, rector/rector, eslint and typescript-eslint.
+- Update Finnish and German translations.
 ### Fixed
 - App icons, such as Files, are visible with the original icons style on light themes.
+- Update dompurify to 3.5.1 for security advisories (GHSA-qm7q-q8h9-jg8q, GHSA-hrxw-jjj6-2g2j).
+- Update cross-spawn, fast-xml-parser, minimatch and semver in the build tooling for security advisories.
 
 ## [3.0.0] - 2026-11-20
 ### Changed
