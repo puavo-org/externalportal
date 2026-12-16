@@ -2,7 +2,7 @@ app_name=externalportal
 build_dir=$(CURDIR)/build
 sign_dir=$(build_dir)/sign
 cert_dir=$(HOME)/.nextcloud/certificates
-docker_container=master-stable34-1
+docker_container=master-stable35-1
 shared_dir=$(HOME)/dev/nextcloud/nextcloud-docker-dev/data/shared
 
 all: build
@@ -53,4 +53,4 @@ sign: package
 
 .PHONY: clean
 clean:
-	rm -rf $(build_dir)
+	rm -rf $(build_dir) css js
