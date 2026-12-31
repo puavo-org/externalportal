@@ -12,7 +12,7 @@ use OCP\IAppConfig;
 use OCP\Settings\ISettings;
 
 /** @psalm-suppress UnusedClass */
-class Admin implements ISettings {
+final class Admin implements ISettings {
 	public function __construct(
 		private IAppConfig $appConfig,
 		private IInitialState $initialStateService,
@@ -20,6 +20,7 @@ class Admin implements ISettings {
 	) {
 	}
 
+	#[\Override]
 	public function getForm(): TemplateResponse {
 		$adminConfig = [
 			'widgetTitle' => $this->appConfig->getValueString(Application::APP_ID, 'widgetTitle', ''),
@@ -34,10 +35,12 @@ class Admin implements ISettings {
 		return new TemplateResponse(Application::APP_ID, 'adminSettings');
 	}
 
+	#[\Override]
 	public function getSection(): string {
 		return 'externalportal';
 	}
 
+	#[\Override]
 	public function getPriority(): int {
 		return 10;
 	}
