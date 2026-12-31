@@ -10,7 +10,7 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 
-class ExternalPortalWidget implements IIconWidget {
+final class ExternalPortalWidget implements IIconWidget {
 	private IAppConfig $appConfig;
 	private IL10N $l;
 	private IURLGenerator $urlGenerator;
@@ -25,6 +25,7 @@ class ExternalPortalWidget implements IIconWidget {
 	/**
 	 * @return string Unique id that identifies the widget, e.g. the app id
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'externalportal';
 	}
@@ -32,6 +33,7 @@ class ExternalPortalWidget implements IIconWidget {
 	/**
 	 * @return string User facing title of the widget
 	 */
+	#[\Override]
 	public function getTitle(): string {
 		$widgetTitle = $this->appConfig->getValueString(
 			Application::APP_ID,
@@ -45,6 +47,7 @@ class ExternalPortalWidget implements IIconWidget {
 	 * @return int Initial order for widget sorting
 	 *             in the range of 10-100, 0-9 are reserved for shipped apps
 	 */
+	#[\Override]
 	public function getOrder(): int {
 		return 0;
 	}
@@ -52,6 +55,7 @@ class ExternalPortalWidget implements IIconWidget {
 	/**
 	 * @return string css class that displays an icon next to the widget title
 	 */
+	#[\Override]
 	public function getIconClass(): string {
 		return 'icon-externalportal';
 	}
@@ -59,6 +63,7 @@ class ExternalPortalWidget implements IIconWidget {
 	/**
 	 * @return string Absolute url of a black icon; the dashboard inverts it in dark mode
 	 */
+	#[\Override]
 	public function getIconUrl(): string {
 		return $this->urlGenerator->getAbsoluteURL(
 			$this->urlGenerator->imagePath(Application::APP_ID, 'externalportal-dark.svg'),
@@ -68,6 +73,7 @@ class ExternalPortalWidget implements IIconWidget {
 	/**
 	 * @return string|null The absolute url to the apps own view
 	 */
+	#[\Override]
 	public function getUrl(): ?string {
 		return null;
 	}
@@ -75,6 +81,7 @@ class ExternalPortalWidget implements IIconWidget {
 	/**
 	 * Execute widget bootstrap code like loading scripts and providing initial state
 	 */
+	#[\Override]
 	public function load(): void {
 		\OCP\Util::addScript('externalportal', 'externalportal-dashboard');
 		\OCP\Util::addStyle('externalportal', 'externalportal-dashboard');

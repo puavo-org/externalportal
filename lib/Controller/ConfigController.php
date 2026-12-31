@@ -13,7 +13,7 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 
 /** @psalm-suppress UnusedClass */
-class ConfigController extends Controller {
+final class ConfigController extends Controller {
 	public function __construct(
 		string $AppName,
 		IRequest $request,

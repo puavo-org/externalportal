@@ -13,7 +13,7 @@ use OCP\INavigationManager;
  *
  * The Nextcloud apps the admin has chosen to show as shortcuts in the widget.
  */
-class AppShortcuts {
+final class AppShortcuts {
 	/** @psalm-suppress PossiblyUnusedMethod */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -50,6 +50,7 @@ class AppShortcuts {
 	 * Stores the app ids and drops the old Files setting.
 	 *
 	 * @param list<string> $ids
+	 * @psalm-suppress PossiblyUnusedMethod Called from ConfigController, which only routes reach
 	 */
 	public function setIds(array $ids): void {
 		$this->appConfig->setValueString(Application::APP_ID, 'apps', json_encode($ids, JSON_THROW_ON_ERROR));
@@ -74,6 +75,7 @@ class AppShortcuts {
 	 * The configured apps that the current user can open, in display order.
 	 *
 	 * @return list<Shortcut>
+	 * @psalm-suppress PossiblyUnusedMethod Called from ConfigController, which only routes reach
 	 */
 	public function getForCurrentUser(): array {
 		$entries = $this->getAppEntries();
